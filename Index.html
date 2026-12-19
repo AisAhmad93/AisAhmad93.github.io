@@ -1,0 +1,897 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIS-OS // Ais Achmad Sutrisna — QA Portfolio</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Futuristic Fonts: Orbitron, Rajdhani, Share Tech Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep: #020813;
+      --panel-bg: rgba(4, 18, 36, 0.78);
+      --cyan: #00e5ff;
+      --blue: #0077ff;
+      --cyan-dim: rgba(0, 229, 255, 0.25);
+      --amber: #ff9d00;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: #d8f3ff;
+      font-family: 'Rajdhani', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 50% 45%, rgba(0, 119, 255, 0.14) 0%, rgba(2, 8, 19, 0.95) 65%),
+        linear-gradient(rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    .font-orbitron { font-family: 'Orbitron', sans-serif; }
+    .font-mono-tech { font-family: 'Share Tech Mono', monospace; }
+
+    /* Subtle CRT Scanlines Overlay */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 229, 255, 0.02) 0px,
+        rgba(0, 229, 255, 0.02) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+
+    /* Chamfered / Clipped-Corner HUD Panel */
+    .hud-panel {
+      background: var(--panel-bg);
+      border: 1px solid rgba(0, 229, 255, 0.32);
+      box-shadow:
+        0 0 18px rgba(0, 119, 255, 0.14),
+        inset 0 0 20px rgba(0, 229, 255, 0.05);
+      clip-path: polygon(
+        14px 0, 100% 0, 100% calc(100% - 14px),
+        calc(100% - 14px) 100%, 0 100%, 0 14px
+      );
+      backdrop-filter: blur(8px);
+    }
+
+    .hud-subcard {
+      background: rgba(3, 22, 46, 0.65);
+      border: 1px solid rgba(0, 229, 255, 0.22);
+      transition: all 0.25s ease;
+    }
+
+    .hud-subcard:hover {
+      border-color: rgba(0, 229, 255, 0.75);
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.2);
+      background: rgba(5, 32, 64, 0.8);
+    }
+
+    /* HUD Command Navigation Buttons */
+    .hud-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      background: rgba(0, 35, 70, 0.45);
+      border: 1px solid rgba(0, 229, 255, 0.28);
+      color: #8fdcff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.09em;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    }
+
+    .hud-btn:hover {
+      border-color: var(--cyan);
+      color: #ffffff;
+      background: rgba(0, 119, 255, 0.28);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
+    }
+
+    .hud-btn.active {
+      background: linear-gradient(90deg, rgba(0, 229, 255, 0.28), rgba(0, 119, 255, 0.22));
+      border-color: #ffffff;
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.55), inset 0 0 10px rgba(0, 229, 255, 0.3);
+    }
+
+    .hud-btn-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.85rem;
+      border: 1px solid rgba(0, 229, 255, 0.5);
+      background: rgba(0, 229, 255, 0.12);
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .hud-btn.active .hud-btn-num {
+      background: #ffffff;
+      color: #020813;
+      border-color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* Glowing Text */
+    .glow-cyan {
+      text-shadow: 0 0 10px rgba(0, 229, 255, 0.7), 0 0 22px rgba(0, 119, 255, 0.45);
+    }
+
+    /* Animations */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.25); }
+      50% { transform: scaleY(1); }
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .spin-slow { animation: spinSlow 24s linear infinite; transform-origin: center; }
+    .spin-med { animation: spinSlow 12s linear infinite; transform-origin: center; }
+    .spin-rev { animation: spinReverse 16s linear infinite; transform-origin: center; }
+    .pulse-glow { animation: pulseGlow 2.4s ease-in-out infinite; }
+    .module-enter { animation: fadeSlideIn 0.3s ease-out forwards; }
+
+    .eq-bar {
+      transform-origin: bottom;
+      animation: eqBounce 1.4s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar for Center Viewport */
+    .hud-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .hud-scroll::-webkit-scrollbar-track {
+      background: rgba(0, 20, 45, 0.5);
+    }
+    .hud-scroll::-webkit-scrollbar-thumb {
+      background: rgba(0, 229, 255, 0.45);
+      border-radius: 3px;
+    }
+    .hud-scroll::-webkit-scrollbar-thumb:hover {
+      background: var(--cyan);
+    }
+
+    /* Toast Notification */
+    #hud-toast {
+      transition: all 0.3s ease;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between p-2 sm:p-4 lg:p-5 select-none">
+
+  <!-- CRT Scanline Overlay -->
+  <div class="scanlines"></div>
+
+  <!-- HUD Toast Notification (Replaces alert) -->
+  <div id="hud-toast" class="fixed top-5 right-5 z-50 opacity-0 pointer-events-none translate-y-[-10px] hud-panel px-4 py-2.5 border-cyan-400 text-cyan-200 font-mono-tech text-xs sm:text-sm flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+    <span id="hud-toast-msg">TRANSMISSION COMPLETE</span>
+  </div>
+
+  <!-- ==================== TOP HUD STATUS BAR ==================== -->
+  <header class="hud-panel w-full max-w-[1440px] mx-auto px-4 py-2.5 mb-3 flex flex-wrap items-center justify-between gap-3">
+    <!-- Left: System ID -->
+    <div class="flex items-center gap-3">
+      <div class="w-3 h-3 rounded-full bg-cyan-400 shadow-[0_0_10px_#00e5ff] pulse-glow"></div>
+      <div>
+        <div class="font-orbitron text-xs sm:text-sm font-bold tracking-widest text-cyan-300 glow-cyan">
+          AIS-OS // QA.PORTFOLIO v2.6
+        </div>
+        <div class="font-mono-tech text-[10px] text-cyan-500/90 tracking-wider">
+          NODE: JAKARTA_ID // SECURE_LINK_ACTIVE
+        </div>
+      </div>
+    </div>
+
+    <!-- Center: Live Jakarta Time (WIB) -->
+    <div class="font-mono-tech text-xs sm:text-sm text-cyan-200 bg-cyan-950/50 border border-cyan-500/30 px-3 py-1 rounded flex items-center gap-2">
+      <span class="text-cyan-400">WIB:</span>
+      <span id="live-clock" class="tracking-widest font-bold">--:--:--</span>
+    </div>
+
+    <!-- Right: Status & Signal Bars -->
+    <div class="flex items-center gap-4">
+      <div class="hidden sm:flex items-center gap-2 font-mono-tech text-xs text-emerald-300 bg-emerald-950/40 border border-emerald-400/40 px-2.5 py-1 rounded">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>STATUS: ONLINE / READY FOR HIRE</span>
+      </div>
+      <!-- Signal / Power Indicator Bars -->
+      <div class="flex items-end gap-1 h-4" title="System Signal Optimal">
+        <span class="w-1 h-1.5 bg-cyan-400"></span>
+        <span class="w-1 h-2.5 bg-cyan-400"></span>
+        <span class="w-1 h-3 bg-cyan-400"></span>
+        <span class="w-1 h-4 bg-cyan-300 shadow-[0_0_6px_#00e5ff]"></span>
+        <span class="w-1 h-4 bg-amber-400 shadow-[0_0_6px_#ff9d00]"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN 3-COLUMN COCKPIT ==================== -->
+  <main class="w-full max-w-[1440px] mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
+
+    <!-- ========== LEFT PANEL: COMMAND NAV + RADAR + STATS ========== -->
+    <aside class="lg:col-span-3 hud-panel p-3.5 sm:p-4 flex flex-col justify-between gap-4">
+      <!-- Navigation Module -->
+      <div>
+        <div class="flex items-center justify-between border-b border-cyan-500/30 pb-2 mb-3">
+          <span class="font-orbitron text-[11px] tracking-widest text-cyan-400">COMMAND MODULES</span>
+          <span class="font-mono-tech text-[10px] text-cyan-500">[KEYS 1-5]</span>
+        </div>
+
+        <nav class="flex flex-col gap-2" aria-label="Portfolio Navigation">
+          <button class="hud-btn active" data-tab="overview" onclick="switchTab('overview')">
+            <span class="hud-btn-num">1</span>
+            <span>OVERVIEW</span>
+          </button>
+          <button class="hud-btn" data-tab="experience" onclick="switchTab('experience')">
+            <span class="hud-btn-num">2</span>
+            <span>EXPERIENCE</span>
+          </button>
+          <button class="hud-btn" data-tab="projects" onclick="switchTab('projects')">
+            <span class="hud-btn-num">3</span>
+            <span>PROJECTS</span>
+          </button>
+          <button class="hud-btn" data-tab="skills" onclick="switchTab('skills')">
+            <span class="hud-btn-num">4</span>
+            <span>SKILLS &amp; CERTS</span>
+          </button>
+          <button class="hud-btn" data-tab="contact" onclick="switchTab('contact')">
+            <span class="hud-btn-num">5</span>
+            <span>CONTACT</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Decorative Waveform + Mini Radar -->
+      <div class="grid grid-cols-2 gap-2.5 items-center border-t border-b border-cyan-500/20 py-3">
+        <!-- Mini Rotating Radar SVG -->
+        <div class="flex flex-col items-center">
+          <svg viewBox="0 0 100 100" class="w-20 h-20">
+            <circle cx="50" cy="50" r="44" fill="rgba(0,40,80,0.35)" stroke="#00e5ff" stroke-width="1" stroke-opacity="0.4" />
+            <circle cx="50" cy="50" r="28" fill="none" stroke="#00e5ff" stroke-width="0.8" stroke-dasharray="3 3" stroke-opacity="0.5" />
+            <circle cx="50" cy="50" r="12" fill="none" stroke="#0077ff" stroke-width="1" />
+            <line x1="50" y1="6" x2="50" y2="94" stroke="#00e5ff" stroke-width="0.6" stroke-opacity="0.3" />
+            <line x1="6" y1="50" x2="94" y2="50" stroke="#00e5ff" stroke-width="0.6" stroke-opacity="0.3" />
+            <!-- Rotating Sweep -->
+            <g class="spin-med">
+              <path d="M50 50 L50 6 A44 44 0 0 1 85 24 Z" fill="rgba(0, 229, 255, 0.28)" />
+              <line x1="50" y1="50" x2="50" y2="6" stroke="#00e5ff" stroke-width="1.5" />
+            </g>
+            <circle cx="64" cy="34" r="2.2" fill="#00e5ff" class="pulse-glow" />
+            <circle cx="36" cy="66" r="1.8" fill="#ff9d00" class="pulse-glow" />
+          </svg>
+          <span class="font-mono-tech text-[10px] text-cyan-400/80 mt-1">BUG RADAR: CLEAR</span>
+        </div>
+
+        <!-- Animated Waveform Bars -->
+        <div class="flex flex-col items-center justify-center">
+          <div class="flex items-end justify-center gap-1 h-16 w-full px-1">
+            <div class="w-1.5 bg-cyan-400/80 eq-bar" style="height: 60%; animation-delay: 0.0s;"></div>
+            <div class="w-1.5 bg-blue-400/80 eq-bar" style="height: 90%; animation-delay: 0.2s;"></div>
+            <div class="w-1.5 bg-cyan-300 eq-bar" style="height: 45%; animation-delay: 0.4s;"></div>
+            <div class="w-1.5 bg-cyan-400 eq-bar" style="height: 100%; animation-delay: 0.1s;"></div>
+            <div class="w-1.5 bg-blue-400 eq-bar" style="height: 70%; animation-delay: 0.35s;"></div>
+            <div class="w-1.5 bg-cyan-300 eq-bar" style="height: 55%; animation-delay: 0.55s;"></div>
+            <div class="w-1.5 bg-amber-400/90 eq-bar" style="height: 80%; animation-delay: 0.25s;"></div>
+          </div>
+          <span class="font-mono-tech text-[10px] text-cyan-400/80 mt-2">QA SIGNAL: 100%</span>
+        </div>
+      </div>
+
+      <!-- Quick-Stats Data Grid -->
+      <div class="grid grid-cols-2 gap-2 font-mono-tech">
+        <div class="hud-subcard p-2 text-center rounded-sm">
+          <div class="text-base font-orbitron font-bold text-cyan-300">5+ YRS</div>
+          <div class="text-[10px] text-cyan-400/80">IT EXPERIENCE</div>
+        </div>
+        <div class="hud-subcard p-2 text-center rounded-sm">
+          <div class="text-base font-orbitron font-bold text-cyan-300">2+ YRS</div>
+          <div class="text-[10px] text-cyan-400/80">DEDICATED QA</div>
+        </div>
+        <div class="hud-subcard p-2 text-center rounded-sm">
+          <div class="text-base font-orbitron font-bold text-amber-400">3.26</div>
+          <div class="text-[10px] text-cyan-400/80">B.SC. GPA</div>
+        </div>
+        <div class="hud-subcard p-2 text-center rounded-sm">
+          <div class="text-base font-orbitron font-bold text-cyan-300">JKT, ID</div>
+          <div class="text-[10px] text-cyan-400/80">BASE SECTOR</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ========== CENTER STAGE: MAIN INTERACTIVE DISPLAY ========== -->
+    <section class="lg:col-span-6 hud-panel p-4 sm:p-6 flex flex-col min-h-[520px] lg:max-h-[76vh]">
+      <!-- Module Header -->
+      <div class="flex items-center justify-between border-b border-cyan-500/35 pb-2.5 mb-4 flex-shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-cyan-400 font-mono-tech text-xs">&gt;&gt;</span>
+          <h2 id="module-title" class="font-orbitron text-sm sm:text-base font-bold tracking-widest text-white glow-cyan">
+            MODULE 01 // OVERVIEW
+          </h2>
+        </div>
+        <span id="module-code" class="font-mono-tech text-[11px] text-cyan-400 bg-cyan-950/60 px-2 py-0.5 border border-cyan-500/30">
+          SYS.CORE
+        </span>
+      </div>
+
+      <!-- Dynamic Viewport Container -->
+      <div id="center-viewport" class="flex-1 overflow-y-auto hud-scroll pr-1 select-text">
+        <!-- Populated by JavaScript -->
+      </div>
+    </section>
+
+    <!-- ========== RIGHT PANEL: TELEMETRY WIDGETS ========== -->
+    <aside class="lg:col-span-3 hud-panel p-3.5 sm:p-4 flex flex-col justify-between gap-4">
+      <!-- Header -->
+      <div class="flex items-center justify-between border-b border-cyan-500/30 pb-2">
+        <span class="font-orbitron text-[11px] tracking-widest text-cyan-400">LIVE TELEMETRY</span>
+        <span class="font-mono-tech text-[10px] text-emerald-400">NOMINAL</span>
+      </div>
+
+      <!-- 1. QA Reliability Gauge (98% Circular SVG) -->
+      <div class="hud-subcard p-3 flex items-center justify-between gap-3">
+        <div>
+          <div class="font-orbitron text-xs text-cyan-300 font-bold">QA RELIABILITY</div>
+          <div class="font-mono-tech text-[10px] text-cyan-400/80 mt-0.5">DEFECT CONTAINMENT</div>
+          <div class="font-mono-tech text-xs text-emerald-300 mt-1.5">PASS RATE: OPTIMAL</div>
+        </div>
+        <div class="relative w-20 h-20 flex-shrink-0">
+          <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(0,229,255,0.15)" stroke-width="8" />
+            <circle
+              cx="50" cy="50" r="40"
+              fill="none"
+              stroke="#00e5ff"
+              stroke-width="8"
+              stroke-linecap="round"
+              stroke-dasharray="251.2"
+              stroke-dashoffset="5"
+              style="filter: drop-shadow(0 0 6px #00e5ff);"
+            />
+          </svg>
+          <div class="absolute inset-0 flex items-center justify-center font-orbitron text-sm font-bold text-white">
+            98%
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. JMeter / API Load Telemetry Equalizer -->
+      <div class="hud-subcard p-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-orbitron text-[11px] text-cyan-300">JMETER / API LOAD</span>
+          <span class="font-mono-tech text-[10px] text-amber-400" id="api-latency">42 ms</span>
+        </div>
+        <div class="flex items-end justify-between gap-1.5 h-16 px-1 border-b border-cyan-500/30 pb-1">
+          <div class="flex-1 bg-gradient-to-t from-blue-600 to-cyan-300 eq-bar" style="height: 45%; animation-delay: 0.1s;"></div>
+          <div class="flex-1 bg-gradient-to-t from-blue-600 to-cyan-300 eq-bar" style="height: 75%; animation-delay: 0.3s;"></div>
+          <div class="flex-1 bg-gradient-to-t from-blue-600 to-cyan-300 eq-bar" style="height: 60%; animation-delay: 0.5s;"></div>
+          <div class="flex-1 bg-gradient-to-t from-blue-600 to-cyan-300 eq-bar" style="height: 92%; animation-delay: 0.2s;"></div>
+          <div class="flex-1 bg-gradient-to-t from-blue-600 to-cyan-300 eq-bar" style="height: 68%; animation-delay: 0.4s;"></div>
+          <div class="flex-1 bg-gradient-to-t from-blue-600 to-amber-400 eq-bar" style="height: 84%; animation-delay: 0.6s;"></div>
+          <div class="flex-1 bg-gradient-to-t from-blue-600 to-cyan-300 eq-bar" style="height: 55%; animation-delay: 0.15s;"></div>
+          <div class="flex-1 bg-gradient-to-t from-blue-600 to-cyan-300 eq-bar" style="height: 80%; animation-delay: 0.35s;"></div>
+        </div>
+        <div class="flex justify-between font-mono-tech text-[10px] text-cyan-400/75 mt-1.5">
+          <span>POSTMAN: 200 OK</span>
+          <span>ERR: 0.00%</span>
+        </div>
+      </div>
+
+      <!-- 3. Target Lock Radar Widget -->
+      <div class="hud-subcard p-3 flex items-center gap-3">
+        <svg viewBox="0 0 80 80" class="w-16 h-16 flex-shrink-0">
+          <rect x="4" y="4" width="12" height="2" fill="#00e5ff" />
+          <rect x="4" y="4" width="2" height="12" fill="#00e5ff" />
+          <rect x="64" y="4" width="12" height="2" fill="#00e5ff" />
+          <rect x="74" y="4" width="2" height="12" fill="#00e5ff" />
+          <rect x="4" y="74" width="12" height="2" fill="#00e5ff" />
+          <rect x="4" y="64" width="2" height="12" fill="#00e5ff" />
+          <rect x="64" y="74" width="12" height="2" fill="#00e5ff" />
+          <rect x="74" y="64" width="2" height="12" fill="#00e5ff" />
+          <circle cx="40" cy="40" r="22" fill="none" stroke="#00e5ff" stroke-width="1.2" stroke-dasharray="6 4" class="spin-rev" />
+          <circle cx="40" cy="40" r="10" fill="rgba(0,229,255,0.18)" stroke="#0077ff" stroke-width="1.5" />
+          <circle cx="40" cy="40" r="2.5" fill="#ff9d00" class="pulse-glow" />
+        </svg>
+        <div class="font-mono-tech text-[11px] leading-snug">
+          <div class="text-cyan-300 font-bold">TARGET LOCKED</div>
+          <div class="text-cyan-100/80">WEB • MOBILE • API</div>
+          <div class="text-amber-400">AI &amp; IoT SYSTEMS</div>
+        </div>
+      </div>
+
+      <!-- 4. Education / Node Readout -->
+      <div class="hud-subcard p-3 font-mono-tech text-[11px]">
+        <div class="text-cyan-400 text-[10px] tracking-widest mb-1">ACADEMIC CREDENTIAL</div>
+        <div class="text-white font-semibold">Nusa Mandiri University</div>
+        <div class="text-cyan-200/80">B.Sc. Informatics Engineering</div>
+        <div class="flex justify-between text-cyan-400/80 mt-1 pt-1 border-t border-cyan-500/20">
+          <span>2016 – 2020</span>
+          <span class="text-amber-400">GPA 3.26/4.00</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== BOTTOM HUD BAR ==================== -->
+  <footer class="hud-panel w-full max-w-[1440px] mx-auto px-4 py-2.5 mt-3 flex flex-wrap items-center justify-between gap-3">
+    <!-- Module Progress Dots -->
+    <div class="flex items-center gap-2">
+      <span class="font-mono-tech text-[10px] text-cyan-400 mr-1">MODULES:</span>
+      <button onclick="switchTab('overview')" data-dot="overview" class="w-3 h-3 rounded-full bg-cyan-300 shadow-[0_0_8px_#00e5ff] transition-all" title="Overview (1)"></button>
+      <button onclick="switchTab('experience')" data-dot="experience" class="w-2.5 h-2.5 rounded-full bg-cyan-900 border border-cyan-500/60 hover:bg-cyan-400 transition-all" title="Experience (2)"></button>
+      <button onclick="switchTab('projects')" data-dot="projects" class="w-2.5 h-2.5 rounded-full bg-cyan-900 border border-cyan-500/60 hover:bg-cyan-400 transition-all" title="Projects (3)"></button>
+      <button onclick="switchTab('skills')" data-dot="skills" class="w-2.5 h-2.5 rounded-full bg-cyan-900 border border-cyan-500/60 hover:bg-cyan-400 transition-all" title="Skills & Certs (4)"></button>
+      <button onclick="switchTab('contact')" data-dot="contact" class="w-2.5 h-2.5 rounded-full bg-cyan-900 border border-cyan-500/60 hover:bg-cyan-400 transition-all" title="Contact (5)"></button>
+    </div>
+
+    <!-- Keyboard Shortcut Hint -->
+    <div class="hidden md:block font-mono-tech text-xs text-cyan-400/85 tracking-wider">
+      PRESS <span class="text-white border border-cyan-500/50 px-1.5 py-0.5 rounded bg-cyan-950/60">1</span> – <span class="text-white border border-cyan-500/50 px-1.5 py-0.5 rounded bg-cyan-950/60">5</span> TO SWITCH MODULES
+    </div>
+
+    <!-- Quick Launch Links -->
+    <div class="flex items-center gap-3 font-mono-tech text-xs">
+      <a href="https://github.com/AisAhmad93" target="_blank" rel="noopener noreferrer" class="text-cyan-300 hover:text-white border border-cyan-500/40 hover:border-cyan-300 px-2.5 py-1 rounded bg-cyan-950/40 transition-all">
+        GITHUB ↗
+      </a>
+      <a href="https://linkedin.com/in/ais-achmad-sutrisna-a68118203" target="_blank" rel="noopener noreferrer" class="text-cyan-300 hover:text-white border border-cyan-500/40 hover:border-cyan-300 px-2.5 py-1 rounded bg-cyan-950/40 transition-all">
+        LINKEDIN ↗
+      </a>
+    </div>
+  </footer>
+
+  <!-- ==================== INTERACTIVE HUD ENGINE ==================== -->
+  <script>
+    // Portfolio Data & Module Templates
+    const MODULES = {
+      overview: {
+        title: 'MODULE 01 // OVERVIEW',
+        code: 'SYS.CORE',
+        render: () => `
+          <div class="module-enter flex flex-col items-center text-center py-2">
+            <!-- Animated Concentric Circular Sci-Fi HUD Core -->
+            <div class="relative w-52 h-52 sm:w-60 sm:h-60 flex items-center justify-center mb-5">
+              <svg viewBox="0 0 260 260" class="w-full h-full">
+                <!-- Outer Dashed Ring -->
+                <circle cx="130" cy="130" r="120" fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="14 8 4 8" stroke-opacity="0.55" class="spin-slow" />
+                <!-- Electric Blue Arc Ring -->
+                <circle cx="130" cy="130" r="102" fill="none" stroke="#0077ff" stroke-width="4" stroke-dasharray="60 40 30 50" stroke-opacity="0.75" class="spin-rev" />
+                <!-- Fine Tick Ring -->
+                <circle cx="130" cy="130" r="88" fill="none" stroke="#00e5ff" stroke-width="1" stroke-dasharray="2 6" stroke-opacity="0.7" class="spin-med" />
+                <!-- Inner Glowing Core -->
+                <circle cx="130" cy="130" r="70" fill="rgba(0, 119, 255, 0.14)" stroke="#00e5ff" stroke-width="2" style="filter: drop-shadow(0 0 10px #00e5ff);" />
+                <circle cx="130" cy="130" r="56" fill="rgba(2, 12, 27, 0.85)" stroke="rgba(0, 229, 255, 0.35)" stroke-width="1" />
+              </svg>
+              <!-- Center Identity Inside Core -->
+              <div class="absolute inset-0 flex flex-col items-center justify-center px-6">
+                <span class="font-mono-tech text-[10px] tracking-[0.25em] text-cyan-400">QA SPECIALIST</span>
+                <span class="font-orbitron text-lg sm:text-xl font-black text-white glow-cyan leading-tight mt-0.5">AIS ACHMAD</span>
+                <span class="font-orbitron text-xs font-bold text-cyan-300 tracking-widest">SUTRISNA</span>
+                <span class="mt-2 px-2 py-0.5 text-[9px] font-mono-tech bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 rounded">VERIFIED // 2026</span>
+              </div>
+            </div>
+
+            <!-- Headline & Tagline -->
+            <h1 class="font-orbitron text-lg sm:text-2xl font-bold text-white tracking-wider glow-cyan">
+              Software Quality Assurance Specialist
+            </h1>
+            <div class="font-mono-tech text-xs sm:text-sm text-cyan-300 tracking-widest mt-1.5 mb-4">
+              WEB • MOBILE • API • AI &amp; IoT TESTING
+            </div>
+
+            <!-- Professional Summary -->
+            <div class="hud-subcard p-4 text-left text-sm sm:text-base text-cyan-100/90 leading-relaxed max-w-2xl">
+              <p>
+                Detail-oriented <strong class="text-cyan-300">Software Quality Assurance Specialist</strong> with
+                <strong class="text-white">5+ years of IT experience</strong>, including
+                <strong class="text-white">2+ years dedicated to testing</strong> web, mobile, API, AI-driven, and IoT-based products across digital banking, enterprise software, and IT infrastructure.
+              </p>
+              <p class="mt-2.5 text-cyan-200/80 text-sm">
+                Skilled in end-to-end test case design, functional &amp; regression testing, API &amp; performance testing (Postman, Apache JMeter), Jira defect tracking, and leading client UAT sessions. Bachelor of Informatics Engineering graduate from <strong>Nusa Mandiri University</strong>.
+              </p>
+            </div>
+          </div>
+        `
+      },
+
+      experience: {
+        title: 'MODULE 02 // MISSION LOG (EXPERIENCE)',
+        code: 'LOG.CAREER',
+        render: () => `
+          <div class="module-enter space-y-3.5">
+            <!-- Role 1: Code.id -->
+            <div class="hud-subcard p-4 border-l-4 border-l-cyan-400">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="font-orbitron text-sm sm:text-base font-bold text-white">PT. Code Development Indonesia (Code.id)</h3>
+                <span class="font-mono-tech text-xs text-amber-400 bg-amber-950/40 border border-amber-500/40 px-2 py-0.5">DEC 2024 – PRESENT</span>
+              </div>
+              <div class="font-mono-tech text-xs text-cyan-300 mt-0.5 mb-2">Software Quality Specialist (Contract) • South Jakarta</div>
+              <ul class="list-disc list-inside space-y-1 text-sm text-cyan-100/85">
+                <li>Design &amp; execute positive/negative test cases for <strong>Activo</strong>, <strong>AuraIndex (AI Chat &amp; AI Agent)</strong>, <strong>AuraAds</strong>, and <strong>AuraAi</strong> across web &amp; mobile workflows.</li>
+                <li>Perform API functional testing (<strong>Postman</strong>) and load/performance testing (<strong>Apache JMeter</strong>) for Activo &amp; AuraAds.</li>
+                <li>Test <strong>Recharge IoT rental powerbank</strong> devices end-to-end (hardware-to-app connectivity, rental &amp; return flows).</li>
+                <li>Coordinate &amp; lead client UAT sessions, track defects in <strong>Jira</strong>, author User Guides, and conduct post-deployment training.</li>
+              </ul>
+            </div>
+
+            <!-- Role 2: Bank Mandiri -->
+            <div class="hud-subcard p-4 border-l-4 border-l-blue-500">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="font-orbitron text-sm sm:text-base font-bold text-white">PT. Adidata Informatika (Client: Bank Mandiri)</h3>
+                <span class="font-mono-tech text-xs text-cyan-300 bg-cyan-950/50 border border-cyan-500/40 px-2 py-0.5">JAN 2024 – NOV 2024</span>
+              </div>
+              <div class="font-mono-tech text-xs text-cyan-300 mt-0.5 mb-2">Quality Assurance Tester (Contract) • South Jakarta</div>
+              <ul class="list-disc list-inside space-y-1 text-sm text-cyan-100/85">
+                <li>Executed end-to-end functional, integration, and regression testing for <strong>SuperApp Digital Banking &amp; Livin' Merchant</strong>.</li>
+                <li>Conducted UAT, Pre-release Testing Reviews (PTR), and Beta Testing prior to public launch to surface edge-case defects.</li>
+                <li>Tracked defects in Jira and performed thorough retesting after fixes to verify production readiness.</li>
+              </ul>
+            </div>
+
+            <!-- Role 3: Indodana -->
+            <div class="hud-subcard p-4 border-l-4 border-l-cyan-600">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="font-orbitron text-sm sm:text-base font-bold text-white">PT. Artha Dana Teknologi (Indodana)</h3>
+                <span class="font-mono-tech text-xs text-cyan-300 bg-cyan-950/50 border border-cyan-500/40 px-2 py-0.5">MAR 2022 – DEC 2023</span>
+              </div>
+              <div class="font-mono-tech text-xs text-cyan-300 mt-0.5 mb-2">IT Helpdesk Support (Contract) • South Jakarta</div>
+              <ul class="list-disc list-inside space-y-1 text-sm text-cyan-100/85">
+                <li>Provisioned workstations, software, and system access permissions for internal teams.</li>
+                <li>Diagnosed hardware, software, and network issues; remediated malware/ransomware threats and managed scheduled backups &amp; restoration.</li>
+              </ul>
+            </div>
+
+            <!-- Role 4: Lyrid -->
+            <div class="hud-subcard p-4 border-l-4 border-l-cyan-700">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="font-orbitron text-sm sm:text-base font-bold text-white">PT. Lyrid Prima Indonesia</h3>
+                <span class="font-mono-tech text-xs text-cyan-300 bg-cyan-950/50 border border-cyan-500/40 px-2 py-0.5">MAR 2021 – FEB 2022</span>
+              </div>
+              <div class="font-mono-tech text-xs text-cyan-300 mt-0.5 mb-2">IT Application Support (Contract) • North Jakarta</div>
+              <ul class="list-disc list-inside space-y-1 text-sm text-cyan-100/85">
+                <li>Performed end-to-end software testing from initial setup through deployment.</li>
+                <li>Maintained MySQL &amp; SQL Server databases, resolved WAN/LAN connectivity issues, and authored user guides.</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+
+      projects: {
+        title: 'MODULE 03 // DEPLOYED MISSIONS (PROJECTS)',
+        code: 'DB.PROJECTS',
+        render: () => `
+          <div class="module-enter space-y-3">
+            <p class="font-mono-tech text-xs text-cyan-400/90 mb-1">CLICK ANY MISSION CARD TO INSPECT QA TELEMETRY &amp; OUTCOMES:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="project-grid">
+              ${PROJECTS.map((p, idx) => `
+                <button onclick="selectProject(${idx})" class="hud-subcard p-3.5 text-left flex flex-col justify-between group cursor-pointer ${idx === activeProjectIdx ? 'border-cyan-300 bg-cyan-950/60 shadow-[0_0_15px_rgba(0,229,255,0.28)]' : ''}">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="font-mono-tech text-[10px] text-amber-400">${p.org}</span>
+                      <span class="font-mono-tech text-[10px] text-cyan-400">0${idx + 1}</span>
+                    </div>
+                    <h3 class="font-orbitron text-sm font-bold text-white group-hover:text-cyan-300 transition-colors">${p.name}</h3>
+                    <div class="font-mono-tech text-[11px] text-cyan-300/90 mt-0.5">${p.tag}</div>
+                  </div>
+                  <div class="mt-2.5 pt-2 border-t border-cyan-500/20 flex items-center justify-between font-mono-tech text-[10px] text-cyan-400">
+                    <span>${p.tools}</span>
+                    <span>INSPECT &gt;</span>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Selected Project Detail Inspector -->
+            <div class="hud-subcard p-4 border-t-2 border-t-cyan-400 mt-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="font-orbitron text-sm font-bold text-cyan-300">${PROJECTS[activeProjectIdx].name} — MISSION BRIEF</span>
+                <span class="font-mono-tech text-[10px] px-2 py-0.5 bg-cyan-500/20 border border-cyan-400/40 text-cyan-200">${PROJECTS[activeProjectIdx].org}</span>
+              </div>
+              <p class="text-sm text-cyan-100/90 mb-2"><strong class="text-white">Scope:</strong> ${PROJECTS[activeProjectIdx].scope}</p>
+              <p class="text-sm text-cyan-100/90 mb-2"><strong class="text-white">QA Execution:</strong> ${PROJECTS[activeProjectIdx].execution}</p>
+              <p class="text-sm text-emerald-300/95"><strong class="text-emerald-200">Outcome:</strong> ${PROJECTS[activeProjectIdx].outcome}</p>
+            </div>
+          </div>
+        `
+      },
+
+      skills: {
+        title: 'MODULE 04 // SKILLS, CERTS & EDUCATION',
+        code: 'SYS.SPECS',
+        render: () => `
+          <div class="module-enter space-y-4">
+            <!-- Skill Categories -->
+            <div class="space-y-3">
+              <div class="hud-subcard p-3.5">
+                <div class="font-orbitron text-xs text-cyan-300 mb-2 tracking-wider">TESTING &amp; METHODOLOGIES</div>
+                <div class="flex flex-wrap gap-1.5 font-mono-tech text-xs">
+                  ${['Manual Testing','Functional & Regression','API Testing','Performance Testing','UAT','Beta Testing','Test Case Design','Bug & Defect Tracking','SDLC'].map(s => `<span class="px-2.5 py-1 bg-cyan-950/70 border border-cyan-400/40 text-cyan-100 rounded-sm">${s}</span>`).join('')}
+                </div>
+              </div>
+
+              <div class="hud-subcard p-3.5">
+                <div class="font-orbitron text-xs text-cyan-300 mb-2 tracking-wider">QA &amp; AUTOMATION TOOLS</div>
+                <div class="flex flex-wrap gap-1.5 font-mono-tech text-xs">
+                  ${['Postman','Apache JMeter','Jira','Selenium','Appium','Katalon'].map(s => `<span class="px-2.5 py-1 bg-blue-950/70 border border-blue-400/50 text-cyan-100 rounded-sm shadow-[0_0_8px_rgba(0,119,255,0.25)]">${s}</span>`).join('')}
+                </div>
+              </div>
+
+              <div class="hud-subcard p-3.5">
+                <div class="font-orbitron text-xs text-cyan-300 mb-2 tracking-wider">PROGRAMMING &amp; DATABASES</div>
+                <div class="flex flex-wrap gap-1.5 font-mono-tech text-xs">
+                  ${['Python','PHP','HTML','MySQL','SQL Server'].map(s => `<span class="px-2.5 py-1 bg-cyan-950/60 border border-cyan-500/35 text-cyan-200 rounded-sm">${s}</span>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Certifications -->
+            <div class="hud-subcard p-3.5">
+              <div class="font-orbitron text-xs text-amber-400 mb-2.5 tracking-wider">CERTIFICATIONS &amp; TRAINING</div>
+              <div class="space-y-1.5 text-sm">
+                <div class="flex justify-between gap-2 border-b border-cyan-500/15 pb-1">
+                  <span>MikroTik Certified Network Associate (MTCNA) — PT. Integrasi Data Nusantara</span>
+                  <span class="font-mono-tech text-xs text-cyan-400 flex-shrink-0">2023</span>
+                </div>
+                <div class="flex justify-between gap-2 border-b border-cyan-500/15 pb-1">
+                  <span>QA Manual &amp; Automation — Dojobox.id</span>
+                  <span class="font-mono-tech text-xs text-cyan-400 flex-shrink-0">2022</span>
+                </div>
+                <div class="flex justify-between gap-2 border-b border-cyan-500/15 pb-1">
+                  <span>QA Automation Testing — Jakarta Labs</span>
+                  <span class="font-mono-tech text-xs text-cyan-400 flex-shrink-0">2022</span>
+                </div>
+                <div class="flex justify-between gap-2 border-b border-cyan-500/15 pb-1">
+                  <span>Intensive Bootcamp Backend Development with Go — Edspert</span>
+                  <span class="font-mono-tech text-xs text-cyan-400 flex-shrink-0">2022</span>
+                </div>
+                <div class="flex justify-between gap-2 border-b border-cyan-500/15 pb-1">
+                  <span>Belajar Google Cloud — Dicoding Indonesia</span>
+                  <span class="font-mono-tech text-xs text-cyan-400 flex-shrink-0">2022</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span>Cisco CCNA Routing &amp; Switching, Network Admin &amp; Cybersecurity</span>
+                  <span class="font-mono-tech text-xs text-cyan-400 flex-shrink-0">2019–2020</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Education -->
+            <div class="hud-subcard p-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-orbitron text-xs text-cyan-300">NUSA MANDIRI UNIVERSITY</div>
+                <div class="text-sm text-white">Bachelor of Informatics Engineering • Depok, West Java</div>
+              </div>
+              <div class="font-mono-tech text-xs text-amber-400 border border-amber-400/40 px-2.5 py-1 bg-amber-950/30">
+                2016 – 2020 | GPA 3.26/4.00
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      contact: {
+        title: 'MODULE 05 // COMMUNICATION TERMINAL',
+        code: 'COMMS.LINK',
+        render: () => `
+          <div class="module-enter space-y-4">
+            <div class="hud-subcard p-4 border-l-4 border-l-emerald-400">
+              <div class="font-mono-tech text-xs text-emerald-300 mb-1">&gt; CHANNEL OPEN // ACCEPTING NEW OPPORTUNITIES</div>
+              <p class="text-sm text-cyan-100/90">
+                Interested in collaborating or hiring a Software Quality Assurance Specialist for web, mobile, API, AI, or IoT products? Establish a direct link below.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono-tech text-sm">
+              <div class="hud-subcard p-3.5">
+                <div class="text-[10px] text-cyan-400 mb-1">EMAIL ADDRESS</div>
+                <div class="text-white break-all">aisahmad93@gmail.com</div>
+                <button onclick="copyEmail()" class="mt-2.5 px-3 py-1 text-xs bg-cyan-500/20 hover:bg-cyan-400 hover:text-slate-950 border border-cyan-400 text-cyan-200 transition-all cursor-pointer">
+                  [ COPY EMAIL ]
+                </button>
+              </div>
+
+              <div class="hud-subcard p-3.5">
+                <div class="text-[10px] text-cyan-400 mb-1">PHONE / WHATSAPP</div>
+                <div class="text-white">+62 898 6250-0074</div>
+                <div class="text-[11px] text-cyan-400/80 mt-2.5">BASE: Jakarta, Indonesia</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <a href="https://linkedin.com/in/ais-achmad-sutrisna-a68118203" target="_blank" rel="noopener noreferrer" class="hud-btn justify-center text-center">
+                <span>LINKEDIN PROFILE ↗</span>
+              </a>
+              <a href="https://github.com/AisAhmad93" target="_blank" rel="noopener noreferrer" class="hud-btn justify-center text-center">
+                <span>GITHUB REPOSITORY ↗</span>
+              </a>
+            </div>
+          </div>
+        `
+      }
+    };
+
+    const PROJECTS = [
+      {
+        name: 'AuraIndex & AuraAds',
+        org: 'CODE.ID',
+        tag: 'AI Chat, AI Agent & Image Gen',
+        tools: 'Postman • JMeter • Jira',
+        scope: 'AI-driven web platforms for conversational AI agents and automated AI image generation.',
+        execution: 'Designed positive/negative test cases, validated AI conversational response accuracy and image generation quality, and executed Postman API & Apache JMeter load/performance testing on AuraAds.',
+        outcome: 'Ensured reliable AI output quality, response time stability, and load capacity prior to production release.'
+      },
+      {
+        name: 'Recharge IoT Powerbank',
+        org: 'CODE.ID',
+        tag: 'IoT Hardware & Mobile App',
+        tools: 'End-to-End IoT • Mobile QA',
+        scope: 'IoT-based rental powerbank ecosystem connecting physical charging stations with mobile app transactions.',
+        execution: 'Tested hardware-to-app connectivity, rental transaction flows, and physical device return mechanisms across real-world edge cases.',
+        outcome: 'Verified seamless synchronization between IoT hardware stations and mobile rental transactions.'
+      },
+      {
+        name: 'Activo',
+        org: 'CODE.ID',
+        tag: 'Enterprise Web & Mobile',
+        tools: 'Postman • JMeter • Client UAT',
+        scope: 'Enterprise web and mobile management platform requiring high stability and client onboarding.',
+        execution: 'Built functional & regression test cases, ran Postman API and JMeter performance tests, led client UAT sessions in Jira, and authored User Guides & end-user training.',
+        outcome: 'Accelerated client product adoption, reduced manual support requests, and delivered smooth production releases.'
+      },
+      {
+        name: "Livin' Merchant Ecosystem",
+        org: 'BANK MANDIRI',
+        tag: 'BackOffice Web • Android • Kiosk',
+        tools: 'SIT • UAT • PTR • Beta • Jira',
+        scope: 'Digital banking and UMKM cashier/POS ecosystem by Bank Mandiri across three integrated platforms.',
+        execution: 'Executed functional, integration, regression, UAT, Pre-release Testing Reviews (PTR), and Beta Testing aligned with User Stories and acceptance criteria.',
+        outcome: 'Surfaced critical edge-case issues prior to public launch and ensured high production readiness across Web, Android, and Kiosk.'
+      }
+    ];
+
+    let activeTab = 'overview';
+    let activeProjectIdx = 0;
+
+    // Switch Center Stage Module
+    function switchTab(tabKey) {
+      if (!MODULES[tabKey]) return;
+      activeTab = tabKey;
+
+      // Update Left Panel Buttons
+      document.querySelectorAll('.hud-btn[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabKey);
+      });
+
+      // Update Bottom Progress Dots
+      document.querySelectorAll('[data-dot]').forEach(dot => {
+        const isActive = dot.dataset.dot === tabKey;
+        dot.className = isActive
+          ? 'w-3 h-3 rounded-full bg-cyan-300 shadow-[0_0_8px_#00e5ff] transition-all'
+          : 'w-2.5 h-2.5 rounded-full bg-cyan-900 border border-cyan-500/60 hover:bg-cyan-400 transition-all';
+      });
+
+      // Render Center Viewport
+      const mod = MODULES[tabKey];
+      document.getElementById('module-title').textContent = mod.title;
+      document.getElementById('module-code').textContent = mod.code;
+      document.getElementById('center-viewport').innerHTML = mod.render();
+    }
+
+    // Select Project Card inside Projects Module
+    function selectProject(idx) {
+      activeProjectIdx = idx;
+      if (activeTab === 'projects') {
+        document.getElementById('center-viewport').innerHTML = MODULES.projects.render();
+      }
+    }
+
+    // Copy Email using execCommand (iFrame-safe) + HUD Toast
+    function copyEmail() {
+      const email = 'aisahmad93@gmail.com';
+      const tempInput = document.createElement('textarea');
+      tempInput.value = email;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('EMAIL COPIED: ' + email);
+      } catch (err) {
+        showToast('COPY FAILED — USE: ' + email);
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // Show HUD Toast Notification
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('hud-toast');
+      document.getElementById('hud-toast-msg').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-[-10px]', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-[-10px]', 'pointer-events-none');
+      }, 2600);
+    }
+
+    // Live Jakarta Time (WIB / UTC+7)
+    function updateClock() {
+      try {
+        const now = new Date();
+        const wib = now.toLocaleTimeString('en-GB', {
+          timeZone: 'Asia/Jakarta',
+          hour12: false
+        });
+        document.getElementById('live-clock').textContent = wib;
+      } catch (e) {
+        document.getElementById('live-clock').textContent = new Date().toTimeString().slice(0, 8);
+      }
+    }
+
+    // Subtle Dynamic API Latency Readout
+    function updateTelemetry() {
+      const latency = 36 + Math.floor(Math.random() * 14);
+      const el = document.getElementById('api-latency');
+      if (el) el.textContent = latency + ' ms';
+    }
+
+    // Keyboard Shortcuts (1 - 5)
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      const map = { '1': 'overview', '2': 'experience', '3': 'projects', '4': 'skills', '5': 'contact' };
+      if (map[e.key]) switchTab(map[e.key]);
+    });
+
+    // Initialize HUD on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab('overview');
+      updateClock();
+      setInterval(updateClock, 1000);
+      setInterval(updateTelemetry, 2200);
+    });
+  </script>
+</body>
+</html>
+```
